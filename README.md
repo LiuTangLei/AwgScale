@@ -6,13 +6,13 @@ AwgScale is independent software — not affiliated with, sponsored by, or appro
 
 ---
 
-## 1.104.6
+## 1.106.4-r2
 
-[Download AwgScale 1.104.6](https://github.com/LiuTangLei/AwgScale/releases/tag/v1.104.6).
+[Download AwgScale 1.106.4-r2](https://github.com/LiuTangLei/AwgScale/releases/tag/v1.106.4-r2).
 
-- Updated the Tailscale core to `v1.104.6-r1` with native WireGuard, AWG v2/v3 and QUIC.
+- Updated the Tailscale core to `v1.106.4-r2` with native WireGuard, AWG v2/v3 and QUIC.
 - Includes shared-core connection startup, 0-RTT resend and path-MTU recovery fixes.
-- App release `v1.104.6`, build 16; 152 Simulator tests passed. Physical-device and mobile-WAN validation are not claimed.
+- App release `v1.106.4-r2`, build 18. See the release test report for validation scope.
 
 Install the IPA with TrollStore, or re-sign it using your Apple developer profile.
 QUIC uses HTTP/3 automatically; select QUIC on every communicating peer.
@@ -69,11 +69,11 @@ xcodebuild build -project AwgScale.xcodeproj -scheme AwgScale \
 ```
 
 `build_go.sh` verifies the published dependencies before compiling:
-`github.com/LiuTangLei/tailscale v1.104.6-r1`,
-`github.com/LiuTangLei/wireguard-go v0.0.35`,
-`github.com/LiuTangLei/quic-go v0.65.0-quic.4`,
-and `github.com/LiuTangLei/utls v1.8.3-0.20261021023852-7effde6a93dc`.
-It uses Go 1.27.3 and matching gomobile/gobind tools. `GOWORK=off` prevents
+`github.com/LiuTangLei/tailscale v1.106.4-r2`,
+`github.com/LiuTangLei/wireguard-go v0.0.38`,
+`github.com/LiuTangLei/quic-go v0.66.0-quic.1`,
+and `github.com/LiuTangLei/utls v1.8.3-quic.1`.
+It uses Go 1.27.4 and matching gomobile/gobind tools. `GOWORK=off` prevents
 ambient local source replacements. Native AWG v2/v3 and QUIC remain supported.
 
 App-only UI can be developed in the Simulator. The system VPN tunnel requires a device with a valid Network Extension entitlement.
