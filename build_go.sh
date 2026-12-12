@@ -67,18 +67,18 @@ UTLS_SOURCE="$(go list -m -f '{{if .Replace}}{{.Replace.Path}}{{else}}{{.Path}}{
 UTLS_VERSION="$(go list -m -f '{{if .Replace}}{{.Replace.Version}}{{else}}{{.Version}}{{end}}' github.com/refraction-networking/utls)"
 
 if [[ "$TAILSCALE_SOURCE" != "github.com/LiuTangLei/tailscale" ||
-      "$TAILSCALE_VERSION" != "v1.106.4-r3" ]]; then
-    echo "error: expected github.com/LiuTangLei/tailscale v1.106.4-r3, got $TAILSCALE_SOURCE $TAILSCALE_VERSION" >&2
+      "$TAILSCALE_VERSION" != "v1.106.4-r4" ]]; then
+    echo "error: expected github.com/LiuTangLei/tailscale v1.106.4-r4, got $TAILSCALE_SOURCE $TAILSCALE_VERSION" >&2
     exit 1
 fi
 if [[ "$WIREGUARD_SOURCE" != "github.com/LiuTangLei/wireguard-go" ||
-      "$WIREGUARD_VERSION" != "v0.0.39" ]]; then
-    echo "error: expected github.com/LiuTangLei/wireguard-go v0.0.39, got $WIREGUARD_SOURCE $WIREGUARD_VERSION" >&2
+      "$WIREGUARD_VERSION" != "v0.0.40" ]]; then
+    echo "error: expected github.com/LiuTangLei/wireguard-go v0.0.40, got $WIREGUARD_SOURCE $WIREGUARD_VERSION" >&2
     exit 1
 fi
 if [[ "$QUICGO_SOURCE" != "github.com/LiuTangLei/quic-go" ||
-      "$QUICGO_VERSION" != "v0.66.0-quic.2" ]]; then
-    echo "error: expected github.com/quic-go/quic-go => github.com/LiuTangLei/quic-go v0.66.0-quic.2, got $QUICGO_SOURCE $QUICGO_VERSION" >&2
+      "$QUICGO_VERSION" != "v0.66.0-quic.3" ]]; then
+    echo "error: expected github.com/quic-go/quic-go => github.com/LiuTangLei/quic-go v0.66.0-quic.3, got $QUICGO_SOURCE $QUICGO_VERSION" >&2
     exit 1
 fi
 if [[ "$UTLS_SOURCE" != "github.com/LiuTangLei/utls" ||
@@ -119,7 +119,7 @@ gomobile bind \
     -target "$TARGET_FLAG" \
     -o "$OUTPUT" \
     -iosversion 15.0 \
-    -ldflags="-s -w -X tailscale.com/version.shortStamp=1.106.4 -X tailscale.com/version.longStamp=1.106.4-t2e4922239 -X tailscale.com/version.gitCommitStamp=2e4922239a11e615c33896c3d2df609cd5b3ca81" \
+    -ldflags="-s -w -X tailscale.com/version.shortStamp=1.106.4 -X tailscale.com/version.longStamp=1.106.4-tfa57a5b44 -X tailscale.com/version.gitCommitStamp=fa57a5b44d5da9f92d05ec112da53b6282712a62" \
     ./libtailscale
 
 bash scripts/generate-go-modules.sh
