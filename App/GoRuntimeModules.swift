@@ -2,7 +2,7 @@
 extension GoRuntimeModule {
     static let bundled = [
         GoRuntimeModule(path: "filippo.io/edwards25519", version: "v1.2.0", sourceNote: nil),
-        GoRuntimeModule(path: "github.com/LiuTangLei/wireguard-go", version: "v0.0.38", sourceNote: nil),
+        GoRuntimeModule(path: "github.com/LiuTangLei/wireguard-go", version: "v0.0.39", sourceNote: nil),
         GoRuntimeModule(path: "github.com/creachadair/msync", version: "v0.10.1", sourceNote: nil),
         GoRuntimeModule(path: "github.com/flynn/noise", version: "v1.1.0", sourceNote: nil),
         GoRuntimeModule(path: "github.com/fxamacker/cbor/v2", version: "v2.9.3", sourceNote: nil),
@@ -16,8 +16,8 @@ extension GoRuntimeModule {
         GoRuntimeModule(path: "github.com/molecule-man/go-brrr", version: "v1.2.0", sourceNote: nil),
         GoRuntimeModule(path: "github.com/pires/go-proxyproto", version: "v0.15.0", sourceNote: nil),
         GoRuntimeModule(path: "github.com/quic-go/qpack", version: "v0.6.0", sourceNote: nil),
-        GoRuntimeModule(path: "github.com/quic-go/quic-go", version: "v0.66.0", sourceNote: "Built from github.com/LiuTangLei/quic-go v0.66.0-quic.1"),
-        GoRuntimeModule(path: "github.com/refraction-networking/utls", version: "v1.8.2", sourceNote: "Built from github.com/LiuTangLei/utls v1.8.3-quic.1"),
+        GoRuntimeModule(path: "github.com/quic-go/quic-go", version: "v0.66.0", sourceNote: "Built from github.com/LiuTangLei/quic-go v0.66.0-quic.2"),
+        GoRuntimeModule(path: "github.com/refraction-networking/utls", version: "v1.8.2", sourceNote: "Built from github.com/LiuTangLei/utls v1.8.3-quic.2"),
         GoRuntimeModule(path: "github.com/tailscale/peercred", version: "v0.0.0-20250107143737-35a0c7bd7edc", sourceNote: nil),
         GoRuntimeModule(path: "github.com/tailscale/web-client-prebuilt", version: "v0.0.0-20260917222731-e0ed2d0d0fea", sourceNote: nil),
         GoRuntimeModule(path: "github.com/x448/float16", version: "v0.8.4", sourceNote: nil),
@@ -35,6 +35,6 @@ extension GoRuntimeModule {
         GoRuntimeModule(path: "golang.org/x/time", version: "v0.16.0", sourceNote: nil),
         GoRuntimeModule(path: "golang.org/x/tools", version: "v0.52.0", sourceNote: nil),
         GoRuntimeModule(path: "gvisor.dev/gvisor", version: "v0.0.0-20261117040555-0303b2605d5e", sourceNote: nil),
-        GoRuntimeModule(path: "tailscale.com", version: "v1.106.4", sourceNote: "Built from github.com/LiuTangLei/tailscale v1.106.4-r2"),
+        GoRuntimeModule(path: "tailscale.com", version: "v1.106.4", sourceNote: "Built from github.com/LiuTangLei/tailscale v1.106.4-r3"),
     ]
 }

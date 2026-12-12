@@ -6,15 +6,17 @@ AwgScale is independent software — not affiliated with, sponsored by, or appro
 
 ---
 
-## 1.106.4-r2
+## 1.106.4-r3
 
-[Download AwgScale 1.106.4-r2](https://github.com/LiuTangLei/AwgScale/releases/tag/v1.106.4-r2).
+[Download AwgScale 1.106.4-r3](https://github.com/LiuTangLei/AwgScale/releases/tag/v1.106.4-r3).
 
-- Updated the Tailscale core to `v1.106.4-r2` with native WireGuard, AWG v2/v3 and QUIC.
-- Includes shared-core connection startup, 0-RTT resend and path-MTU recovery fixes.
-- App release `v1.106.4-r2`, build 18. See the release test report for validation scope.
+- Updated the Tailscale core to `v1.106.4-r3` with native WireGuard, AWG v2, v3, v3.1 and QUIC.
+- Import, edit and export the two AWG 3.1 options. Both default to off.
+- Enabling QUIC clears the saved AWG profile. Export a copy before confirming. A failed reconnect leaves the saved profile cleared.
+- The About screen now lists the Go modules included in the iOS build.
+- App release `v1.106.4-r3`, build 19. See the release test report for validation scope.
 
-Install the IPA with TrollStore, or re-sign it using your Apple developer profile.
+The IPA is ad-hoc signed for TrollStore without an Apple distribution certificate. You can re-sign it using your own Apple developer profile.
 QUIC uses HTTP/3 automatically; select QUIC on every communicating peer.
 
 ## Which install method are you using?
@@ -69,12 +71,12 @@ xcodebuild build -project AwgScale.xcodeproj -scheme AwgScale \
 ```
 
 `build_go.sh` verifies the published dependencies before compiling:
-`github.com/LiuTangLei/tailscale v1.106.4-r2`,
-`github.com/LiuTangLei/wireguard-go v0.0.38`,
-`github.com/LiuTangLei/quic-go v0.66.0-quic.1`,
-and `github.com/LiuTangLei/utls v1.8.3-quic.1`.
+`github.com/LiuTangLei/tailscale v1.106.4-r3`,
+`github.com/LiuTangLei/wireguard-go v0.0.39`,
+`github.com/LiuTangLei/quic-go v0.66.0-quic.2`,
+and `github.com/LiuTangLei/utls v1.8.3-quic.2`.
 It uses Go 1.27.4 and matching gomobile/gobind tools. `GOWORK=off` prevents
-ambient local source replacements. Native AWG v2/v3 and QUIC remain supported.
+ambient local source replacements. Native AWG v2, v3, v3.1 and QUIC remain supported.
 
 App-only UI can be developed in the Simulator. The system VPN tunnel requires a device with a valid Network Extension entitlement.
 
