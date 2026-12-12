@@ -122,6 +122,8 @@ gomobile bind \
     -ldflags="-s -w -X tailscale.com/version.shortStamp=1.106.4 -X tailscale.com/version.longStamp=1.106.4-t6a92d9121 -X tailscale.com/version.gitCommitStamp=6a92d912187db86174593fdd944a589fda4b1f3a" \
     ./libtailscale
 
+bash scripts/generate-go-modules.sh
+
 # Some gomobile/Xcode combinations emit framework Info.plist files with
 # MinimumOSVersion=100.0 even when -iosversion is set. Normalize the embedded
 # framework plists so Xcode can select both device and simulator slices.

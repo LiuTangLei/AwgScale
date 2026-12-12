@@ -294,11 +294,13 @@ struct LocalAPIClient {
 
     // MARK: - Packet transport (QUIC / native+AWG)
 
+    static let packetTransportEndpoint = "/localapi/v0/packet-transport"
+
     /// Reads the managed packet-transport status, including the running mode,
     /// the staged (desired) mode, whether a restart is pending, and the current
     /// revision required to stage a change.
     func transportStatus(timeout: Int = 30000) async throws -> TransportControlStatus {
-        let endpoint = "/localapi/v0/packet-transport"
+        let endpoint = Self.packetTransportEndpoint
         let resp = try await execute("GET", endpoint, nil, timeout, true)
         return try resp.decodedBody(TransportControlStatus.self, endpoint: endpoint)
     }
@@ -308,7 +310,7 @@ struct LocalAPIClient {
     /// restart the backend/tunnel to activate it. Returns the updated status.
     @discardableResult
     func configureTransport(_ request: TransportControlRequest, timeout: Int = 30000) async throws -> TransportControlStatus {
-        let endpoint = "/localapi/v0/packet-transport"
+        let endpoint = Self.packetTransportEndpoint
         let body = try JSONEncoder().encode(request)
         let resp = try await execute("POST", endpoint, body, timeout, true)
         return try resp.decodedBody(TransportControlStatus.self, endpoint: endpoint)

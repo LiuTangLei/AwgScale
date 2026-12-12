@@ -167,15 +167,15 @@ struct OpenSourceProjectsView: View {
                     Text("Bundled Go Runtime Modules")
                         .font(.headline)
 
-                    Text("This list follows the iOS package dependency graph embedded in Libtailscale.xcframework.")
+                    Text("These modules come from the iOS dependency graph used to build Libtailscale.xcframework.")
                         .font(.caption)
                         .foregroundColor(.secondary)
 
                     VStack(spacing: 0) {
-                        ForEach(Array(OpenSourceCatalog.runtimeModules.enumerated()), id: \.element.id) { index, module in
+                        ForEach(Array(GoRuntimeModule.bundled.enumerated()), id: \.element.id) { index, module in
                             GoRuntimeModuleRow(module: module)
 
-                            if index < OpenSourceCatalog.runtimeModules.count - 1 {
+                            if index < GoRuntimeModule.bundled.count - 1 {
                                 Divider()
                                     .padding(.leading, 12)
                             }
@@ -200,7 +200,7 @@ private struct OpenSourceProject: Identifiable {
     let url: URL
 }
 
-private struct GoRuntimeModule: Identifiable {
+struct GoRuntimeModule: Identifiable {
     var id: String { path }
     let path: String
     let version: String
@@ -267,37 +267,6 @@ private enum OpenSourceCatalog {
             license: "MIT License",
             url: URL(string: "https://github.com/yonaskolb/XcodeGen")!
         )
-    ]
-
-    static let runtimeModules = [
-        GoRuntimeModule(path: "filippo.io/edwards25519", version: "v1.2.0", sourceNote: nil),
-        GoRuntimeModule(path: "github.com/LiuTangLei/wireguard-go", version: "v0.0.30", sourceNote: "AWG v2/v3-compatible fork"),
-        GoRuntimeModule(path: "github.com/creachadair/msync", version: "v0.8.1", sourceNote: nil),
-        GoRuntimeModule(path: "github.com/fxamacker/cbor/v2", version: "v2.9.0", sourceNote: nil),
-        GoRuntimeModule(path: "github.com/gaissmai/bart", version: "v0.26.1", sourceNote: nil),
-        GoRuntimeModule(path: "github.com/go-json-experiment/json", version: "v0.0.0-20260214004413-d219187c3433", sourceNote: nil),
-        GoRuntimeModule(path: "github.com/golang/groupcache", version: "v0.0.0-20241129210726-2c02b8208cf8", sourceNote: nil),
-        GoRuntimeModule(path: "github.com/google/btree", version: "v1.1.3", sourceNote: nil),
-        GoRuntimeModule(path: "github.com/hdevalence/ed25519consensus", version: "v0.2.0", sourceNote: nil),
-        GoRuntimeModule(path: "github.com/klauspost/compress", version: "v1.19.1", sourceNote: nil),
-        GoRuntimeModule(path: "github.com/pires/go-proxyproto", version: "v0.8.1", sourceNote: nil),
-        GoRuntimeModule(path: "github.com/tailscale/peercred", version: "v0.0.0-20250107143737-35a0c7bd7edc", sourceNote: nil),
-        GoRuntimeModule(path: "github.com/x448/float16", version: "v0.8.4", sourceNote: nil),
-        GoRuntimeModule(path: "go4.org/mem", version: "v0.0.0-20240501181205-ae6ca9944745", sourceNote: nil),
-        GoRuntimeModule(path: "go4.org/netipx", version: "v0.0.0-20231129151722-fdeea329fbba", sourceNote: nil),
-        GoRuntimeModule(path: "golang.org/x/crypto", version: "v0.54.0", sourceNote: nil),
-        GoRuntimeModule(path: "golang.org/x/exp", version: "v0.0.0-20260410095643-746e56fc9e2f", sourceNote: nil),
-        GoRuntimeModule(path: "golang.org/x/mobile", version: "v0.0.0-20260312152759-81488f6aeb60", sourceNote: nil),
-        GoRuntimeModule(path: "golang.org/x/mod", version: "v0.37.0", sourceNote: nil),
-        GoRuntimeModule(path: "golang.org/x/net", version: "v0.56.0", sourceNote: nil),
-        GoRuntimeModule(path: "golang.org/x/sync", version: "v0.22.0", sourceNote: nil),
-        GoRuntimeModule(path: "golang.org/x/sys", version: "v0.47.0", sourceNote: nil),
-        GoRuntimeModule(path: "golang.org/x/term", version: "v0.45.0", sourceNote: nil),
-        GoRuntimeModule(path: "golang.org/x/text", version: "v0.40.0", sourceNote: nil),
-        GoRuntimeModule(path: "golang.org/x/time", version: "v0.15.0", sourceNote: nil),
-        GoRuntimeModule(path: "golang.org/x/tools", version: "v0.47.0", sourceNote: nil),
-        GoRuntimeModule(path: "gvisor.dev/gvisor", version: "v0.0.0-20260224225140-573d5e7127a8", sourceNote: nil),
-        GoRuntimeModule(path: "tailscale.com", version: "v1.102.2", sourceNote: "source replaced by github.com/LiuTangLei/tailscale v1.102.3-0.20260806045550-6c744f881c4e")
     ]
 }
 

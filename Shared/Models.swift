@@ -267,6 +267,8 @@ struct AmneziaWGPrefs: Codable {
     let RejectAfterTime: MagicHeaderRange?
     let KeepaliveTimeout: MagicHeaderRange?
     let MaxHandshakeAttempts: MagicHeaderRange?
+    let RandomTrailers: Bool
+    let DisableCookies: Bool
 
     init(
         JC: Int? = nil,
@@ -291,7 +293,9 @@ struct AmneziaWGPrefs: Codable {
         RekeyTimeout: MagicHeaderRange? = nil,
         RejectAfterTime: MagicHeaderRange? = nil,
         KeepaliveTimeout: MagicHeaderRange? = nil,
-        MaxHandshakeAttempts: MagicHeaderRange? = nil
+        MaxHandshakeAttempts: MagicHeaderRange? = nil,
+        RandomTrailers: Bool = false,
+        DisableCookies: Bool = false
     ) {
         self.JC = JC
         self.JMin = JMin
@@ -316,6 +320,8 @@ struct AmneziaWGPrefs: Codable {
         self.RejectAfterTime = RejectAfterTime
         self.KeepaliveTimeout = KeepaliveTimeout
         self.MaxHandshakeAttempts = MaxHandshakeAttempts
+        self.RandomTrailers = RandomTrailers
+        self.DisableCookies = DisableCookies
     }
 
     static let empty = AmneziaWGPrefs()
@@ -342,6 +348,8 @@ struct AmneziaWGPrefs: Codable {
                     && (self[keyPath: $0]?.max ?? 0) == (other[keyPath: $0]?.max ?? 0)
             }
             && normalizedKey(HeaderProtectionKey) == normalizedKey(other.HeaderProtectionKey)
+            && RandomTrailers == other.RandomTrailers
+            && DisableCookies == other.DisableCookies
     }
 
     /// Accepts the Go field names, lower-case historical names, and wireguard-go's
@@ -385,6 +393,8 @@ struct AmneziaWGPrefs: Codable {
         RejectAfterTime = try decode(MagicHeaderRange.self, named: "RejectAfterTime")
         KeepaliveTimeout = try decode(MagicHeaderRange.self, named: "KeepaliveTimeout")
         MaxHandshakeAttempts = try decode(MagicHeaderRange.self, named: "MaxHandshakeAttempts")
+        RandomTrailers = try decode(Bool.self, named: "RandomTrailers") ?? false
+        DisableCookies = try decode(Bool.self, named: "DisableCookies") ?? false
 
         if !container.allKeys.isEmpty && !recognizedField {
             throw DecodingError.dataCorrupted(
@@ -418,9 +428,14 @@ struct AmneziaWGPrefs: Codable {
         try container.encodeIfPresent(RejectAfterTime, forKey: .RejectAfterTime)
         try container.encodeIfPresent(KeepaliveTimeout, forKey: .KeepaliveTimeout)
         try container.encodeIfPresent(MaxHandshakeAttempts, forKey: .MaxHandshakeAttempts)
+        if RandomTrailers { try container.encode(true, forKey: .RandomTrailers) }
+        if DisableCookies { try container.encode(true, forKey: .DisableCookies) }
     }
 
+    var isV31: Bool { RandomTrailers || DisableCookies }
+
     var isV3: Bool {
+        isV31 ||
         (HeaderProtectionKey?.isEmpty == false && HeaderProtectionKey != Self.zeroHeaderProtectionKey) ||
         [
             ContentPaddingAddition, RekeyAfterTime, RekeyTimeout,
@@ -429,6 +444,7 @@ struct AmneziaWGPrefs: Codable {
     }
 
     var profileVersion: String {
+        if isV31 { return "AWG v3.1" }
         if isV3 { return "AWG v3" }
         return hasNonDefaultValues ? "AWG v2" : "Standard WireGuard"
     }
@@ -471,6 +487,8 @@ struct AmneziaWGPrefs: Codable {
                 else { parts.append("\(label)=\(h.min!)-\(h.max!)") }
             }
         }
+        if RandomTrailers { parts.append("RandomTrailers=true") }
+        if DisableCookies { parts.append("DisableCookies=true") }
         if isV3 {
             if HeaderProtectionKey?.isEmpty == false,
                HeaderProtectionKey != Self.zeroHeaderProtectionKey {
@@ -603,6 +621,7 @@ private enum CanonicalAWGCodingKey: String, CodingKey {
     case RejectAfterTime
     case KeepaliveTimeout
     case MaxHandshakeAttempts
+    case RandomTrailers, DisableCookies
 }
 
 private func normalizedAWGJSONKey(_ value: String) -> String {

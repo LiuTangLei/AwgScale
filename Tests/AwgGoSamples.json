@@ -1,0 +1,313 @@
+[
+  {
+    "sample": "clear",
+    "input": {},
+    "goReadback": {
+      "H1": {
+        "min": 0,
+        "max": 0
+      },
+      "H2": {
+        "min": 0,
+        "max": 0
+      },
+      "H3": {
+        "min": 0,
+        "max": 0
+      },
+      "H4": {
+        "min": 0,
+        "max": 0
+      },
+      "ContentPaddingAddition": {
+        "min": 0,
+        "max": 0
+      },
+      "RekeyAfterTime": {
+        "min": 0,
+        "max": 0
+      },
+      "RekeyTimeout": {
+        "min": 0,
+        "max": 0
+      },
+      "RejectAfterTime": {
+        "min": 0,
+        "max": 0
+      },
+      "KeepaliveTimeout": {
+        "min": 0,
+        "max": 0
+      },
+      "MaxHandshakeAttempts": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  },
+  {
+    "sample": "short",
+    "input": {
+      "JC": 4,
+      "JMin": 64,
+      "JMax": 128
+    },
+    "goReadback": {
+      "JC": 4,
+      "JMin": 64,
+      "JMax": 128,
+      "H1": {
+        "min": 0,
+        "max": 0
+      },
+      "H2": {
+        "min": 0,
+        "max": 0
+      },
+      "H3": {
+        "min": 0,
+        "max": 0
+      },
+      "H4": {
+        "min": 0,
+        "max": 0
+      },
+      "ContentPaddingAddition": {
+        "min": 0,
+        "max": 0
+      },
+      "RekeyAfterTime": {
+        "min": 0,
+        "max": 0
+      },
+      "RekeyTimeout": {
+        "min": 0,
+        "max": 0
+      },
+      "RejectAfterTime": {
+        "min": 0,
+        "max": 0
+      },
+      "KeepaliveTimeout": {
+        "min": 0,
+        "max": 0
+      },
+      "MaxHandshakeAttempts": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  },
+  {
+    "sample": "v2",
+    "input": {
+      "JC": 4,
+      "JMin": 64,
+      "JMax": 128,
+      "H1": 100000,
+      "H2": 1000000,
+      "H3": 10000000,
+      "H4": 100000000
+    },
+    "goReadback": {
+      "JC": 4,
+      "JMin": 64,
+      "JMax": 128,
+      "H1": {
+        "min": 100000,
+        "max": 100000
+      },
+      "H2": {
+        "min": 1000000,
+        "max": 1000000
+      },
+      "H3": {
+        "min": 10000000,
+        "max": 10000000
+      },
+      "H4": {
+        "min": 100000000,
+        "max": 100000000
+      },
+      "ContentPaddingAddition": {
+        "min": 0,
+        "max": 0
+      },
+      "RekeyAfterTime": {
+        "min": 0,
+        "max": 0
+      },
+      "RekeyTimeout": {
+        "min": 0,
+        "max": 0
+      },
+      "RejectAfterTime": {
+        "min": 0,
+        "max": 0
+      },
+      "KeepaliveTimeout": {
+        "min": 0,
+        "max": 0
+      },
+      "MaxHandshakeAttempts": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  },
+  {
+    "sample": "trailer",
+    "input": {
+      "RandomTrailers": true
+    },
+    "goReadback": {
+      "H1": {
+        "min": 0,
+        "max": 0
+      },
+      "H2": {
+        "min": 0,
+        "max": 0
+      },
+      "H3": {
+        "min": 0,
+        "max": 0
+      },
+      "H4": {
+        "min": 0,
+        "max": 0
+      },
+      "ContentPaddingAddition": {
+        "min": 0,
+        "max": 0
+      },
+      "RekeyAfterTime": {
+        "min": 0,
+        "max": 0
+      },
+      "RekeyTimeout": {
+        "min": 0,
+        "max": 0
+      },
+      "RejectAfterTime": {
+        "min": 0,
+        "max": 0
+      },
+      "KeepaliveTimeout": {
+        "min": 0,
+        "max": 0
+      },
+      "MaxHandshakeAttempts": {
+        "min": 0,
+        "max": 0
+      },
+      "RandomTrailers": true
+    }
+  },
+  {
+    "sample": "cookie",
+    "input": {
+      "DisableCookies": true
+    },
+    "goReadback": {
+      "H1": {
+        "min": 0,
+        "max": 0
+      },
+      "H2": {
+        "min": 0,
+        "max": 0
+      },
+      "H3": {
+        "min": 0,
+        "max": 0
+      },
+      "H4": {
+        "min": 0,
+        "max": 0
+      },
+      "ContentPaddingAddition": {
+        "min": 0,
+        "max": 0
+      },
+      "RekeyAfterTime": {
+        "min": 0,
+        "max": 0
+      },
+      "RekeyTimeout": {
+        "min": 0,
+        "max": 0
+      },
+      "RejectAfterTime": {
+        "min": 0,
+        "max": 0
+      },
+      "KeepaliveTimeout": {
+        "min": 0,
+        "max": 0
+      },
+      "MaxHandshakeAttempts": {
+        "min": 0,
+        "max": 0
+      },
+      "DisableCookies": true
+    }
+  },
+  {
+    "sample": "mixed",
+    "input": {
+      "JC": 4,
+      "JMin": 64,
+      "JMax": 128,
+      "RandomTrailers": true,
+      "DisableCookies": true
+    },
+    "goReadback": {
+      "JC": 4,
+      "JMin": 64,
+      "JMax": 128,
+      "H1": {
+        "min": 0,
+        "max": 0
+      },
+      "H2": {
+        "min": 0,
+        "max": 0
+      },
+      "H3": {
+        "min": 0,
+        "max": 0
+      },
+      "H4": {
+        "min": 0,
+        "max": 0
+      },
+      "ContentPaddingAddition": {
+        "min": 0,
+        "max": 0
+      },
+      "RekeyAfterTime": {
+        "min": 0,
+        "max": 0
+      },
+      "RekeyTimeout": {
+        "min": 0,
+        "max": 0
+      },
+      "RejectAfterTime": {
+        "min": 0,
+        "max": 0
+      },
+      "KeepaliveTimeout": {
+        "min": 0,
+        "max": 0
+      },
+      "MaxHandshakeAttempts": {
+        "min": 0,
+        "max": 0
+      },
+      "RandomTrailers": true,
+      "DisableCookies": true
+    }
+  }
+]

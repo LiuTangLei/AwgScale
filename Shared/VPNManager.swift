@@ -280,7 +280,10 @@ class VPNManager: ObservableObject {
         let requestData = try JSONEncoder().encode(request)
         let requestTimeout = TimeInterval(request.timeoutMillis ?? 30000) / 1000.0
         let maxTransportTimeout: TimeInterval = request.command == .callLocalAPIWithSharedFile ? 900 : 65
-        let transportTimeout = min(max(requestTimeout + 2, 3), maxTransportTimeout)
+        // Transport verification supplies its remaining deadline. Adding IPC
+        // slack here would extend an almost-expired poll by several seconds.
+        let verifiesTransport = request.method == "GET" && request.endpoint == LocalAPIClient.packetTransportEndpoint
+        let transportTimeout = verifiesTransport ? requestTimeout : min(max(requestTimeout + 2, 3), maxTransportTimeout)
         guard let responseData = try await sendMessage(requestData, timeoutSeconds: transportTimeout) else {
             return IPCResponse.failure("No response from Extension")
         }
@@ -415,13 +418,24 @@ func waitForProviderReply(
     timeoutSeconds: TimeInterval,
     send: (@escaping (Data?) -> Void) throws -> Void
 ) async throws -> Data? {
-    let reply = ProviderReply()
+    try await waitForTimedReply(timeoutSeconds: timeoutSeconds) { finish in
+        try send { finish(.success($0)) }
+    }
+}
+
+/// Also bounds in-process Go requests that cannot be interrupted mid-call.
+@MainActor
+func waitForTimedReply<Value>(
+    timeoutSeconds: TimeInterval,
+    send: (@escaping (Result<Value, Error>) -> Void) throws -> Void
+) async throws -> Value {
+    let reply = TimedReply<Value>()
     return try await withTaskCancellationHandler {
         try Task.checkCancellation()
         return try await withCheckedThrowingContinuation { continuation in
             guard reply.install(continuation, timeout: timeoutSeconds) else { return }
             do {
-                try send { reply.finish(.success($0)) }
+                try send(reply.finish)
             } catch {
                 reply.finish(.failure(error))
             }
@@ -431,14 +445,14 @@ func waitForProviderReply(
     }
 }
 
-private final class ProviderReply {
+private final class TimedReply<Value> {
     private let lock = NSLock()
-    private var continuation: CheckedContinuation<Data?, Error>?
-    private var earlyResult: Result<Data?, Error>?
+    private var continuation: CheckedContinuation<Value, Error>?
+    private var earlyResult: Result<Value, Error>?
     private var finished = false
     private var timer: DispatchSourceTimer?
 
-    func install(_ continuation: CheckedContinuation<Data?, Error>, timeout: TimeInterval) -> Bool {
+    func install(_ continuation: CheckedContinuation<Value, Error>, timeout: TimeInterval) -> Bool {
         lock.lock()
         if let result = earlyResult {
             earlyResult = nil
@@ -458,7 +472,7 @@ private final class ProviderReply {
         return true
     }
 
-    func finish(_ result: Result<Data?, Error>) {
+    func finish(_ result: Result<Value, Error>) {
         lock.lock()
         guard !finished else { lock.unlock(); return }
         finished = true

@@ -10,6 +10,36 @@ final class ModelsTests: XCTestCase {
     }
 
 
+    func testAWGGoSamplesImportReadbackAndExport() throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "AwgGoSamples", withExtension: "json"))
+        let cases = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [[String: Any]])
+        XCTAssertEqual(cases.count, 6)
+        for sample in cases {
+            let name = try XCTUnwrap(sample["sample"] as? String)
+            let input = try XCTUnwrap(sample["input"] as? [String: Any])
+            let requested = try decodeAmneziaWGConfigJSON(JSONSerialization.data(withJSONObject: input))
+            let prefs = try JSONSerialization.data(withJSONObject: ["AmneziaWG": try XCTUnwrap(sample["goReadback"])])
+            let actual = try XCTUnwrap(JSONDecoder().decode(LocalPrefs.self, from: prefs).AmneziaWG)
+            XCTAssertTrue(actual.matchesEffectiveConfiguration(requested), name)
+            XCTAssertEqual(actual.hasNonDefaultValues, name != "clear", name)
+            let exported = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(actual)) as? [String: Any])
+            for flag in ["RandomTrailers", "DisableCookies"] {
+                XCTAssertEqual(exported[flag] as? Bool, input[flag] as? Bool, name)
+                var changed = input
+                changed[flag] = !(input[flag] as? Bool ?? false)
+                let mismatch = try decodeAmneziaWGConfigJSON(JSONSerialization.data(withJSONObject: changed))
+                XCTAssertFalse(actual.matchesEffectiveConfiguration(mismatch), name)
+            }
+            if ["trailer", "cookie", "mixed"].contains(name) {
+                XCTAssertEqual(actual.profileVersion, "AWG v3.1", name)
+                XCTAssertFalse(actual.matchesEffectiveConfiguration(.empty), name)
+            }
+        }
+        let config = try decodeAmneziaWGConfigJSON(Data(#"{"random_trailers":true,"disable_cookies":true}"#.utf8))
+        XCTAssertTrue(config.RandomTrailers && config.DisableCookies)
+        XCTAssertFalse(AmneziaWGPrefs().isV31)
+    }
+
     func testAWGReadbackComparesProfileNotOnlyEnabledState() throws {
         let requested = AmneziaWGPrefs(JC: 4, S1: 19, H1: MagicHeaderRange(min: 10, max: 20))
         let same = try JSONDecoder().decode(AmneziaWGPrefs.self, from:

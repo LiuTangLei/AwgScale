@@ -9,6 +9,8 @@ struct SettingsView: View {
     @EnvironmentObject var appState: AppState
     @EnvironmentObject var vpnManager: VPNManager
 
+    @State private var showAwgSettings = false
+
     private var awgStatusText: String {
         appState.localAwgStatus ? "Enabled" : "Not configured"
     }
@@ -21,7 +23,7 @@ struct SettingsView: View {
         if !appState.transportAvailable {
             return "This build does not expose a managed packet transport."
         }
-        return "QUIC carries traffic as direct native IP over an authenticated QUIC session — it does not tunnel WireGuard inside QUIC. Enabling it clears the saved Amnezia-WG profile and restarts the tunnel; the Amnezia-WG configuration below is retained for native mode."
+        return "Enabling QUIC clears the saved AWG profile and reconnects the network. Switching back to native mode will not restore it. Save a copy first using Configuration → Copy Current JSON."
     }
 
     private var modeSwitchDisabled: Bool {
@@ -119,6 +121,11 @@ struct SettingsView: View {
                 }
                 .disabled(!appState.transportAvailable || appState.isAnyAwgOperationInProgress)
 
+                if let error = appState.transportError {
+                    Label(error, systemImage: "exclamationmark.triangle")
+                        .foregroundColor(.red)
+                }
+
                 if appState.transportAvailable && appState.isTransportRestartPending && !appState.isAnyAwgOperationInProgress {
                     HStack {
                         SettingsRowLabel(title: "Restart pending — not yet active", systemImage: "exclamationmark.triangle.fill", color: .orange)
@@ -143,7 +150,7 @@ struct SettingsView: View {
                         .font(.caption)
                 }
 
-                  NavigationLink(destination: AwgSettingsView()) {
+                  NavigationLink(destination: AwgSettingsView(), isActive: $showAwgSettings) {
                       SettingsRowLabel(title: "Configuration", systemImage: "slider.horizontal.3", color: .orange)
                   }
 
@@ -233,6 +240,15 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Settings")
+        .alert("Enable QUIC and clear AWG?", isPresented: $appState.showQuicConfirmation) {
+            Button("Review or Export AWG") { showAwgSettings = true }
+            Button("Clear AWG and Enable QUIC", role: .destructive) {
+                appState.applyQuicSelection(true)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Saving this change clears your AWG profile even if reconnecting fails. To restore it later, keep a copy using Copy Current JSON, then import it in native mode.")
+        }
         .task {
             appState.loadAwgStatusIfNeeded()
             await appState.refreshTransportStatus()
@@ -326,6 +342,8 @@ struct AwgSettingsView: View {
     @State private var keepaliveTimeoutMax = ""
     @State private var maxHandshakeAttemptsMin = ""
     @State private var maxHandshakeAttemptsMax = ""
+    @State private var randomTrailers = false
+    @State private var disableCookies = false
     @State private var isLoading = false
     @State private var isSaving = false
     @State private var errorMessage: String?
@@ -450,6 +468,15 @@ struct AwgSettingsView: View {
                 Text("AWG v3")
             } footer: {
                 Text("Leave these fields empty for an AWG v2 profile. A non-zero header protection key must contain 64 hexadecimal characters and requires S1-S4 to be at least 12.")
+            }
+
+            Section {
+                Toggle("Random Trailers", isOn: $randomTrailers)
+                Toggle("Disable Handshake Cookies", isOn: $disableCookies)
+            } header: {
+                Text("AWG v3.1")
+            } footer: {
+                Text("Leave both options off unless your network uses them. Disabling handshake cookies turns off a protection against overload.")
             }
 
             Section {
@@ -721,7 +748,9 @@ struct AwgSettingsView: View {
                 "Max Handshake Attempts",
                 minText: maxHandshakeAttemptsMin,
                 maxText: maxHandshakeAttemptsMax
-            )
+            ),
+            RandomTrailers: randomTrailers,
+            DisableCookies: disableCookies
         )
 
         if config.isV3,
@@ -785,6 +814,8 @@ struct AwgSettingsView: View {
         keepaliveTimeoutMax = text(config?.KeepaliveTimeout?.max)
         maxHandshakeAttemptsMin = text(config?.MaxHandshakeAttempts?.min)
         maxHandshakeAttemptsMax = text(config?.MaxHandshakeAttempts?.max)
+        randomTrailers = config?.RandomTrailers ?? false
+        disableCookies = config?.DisableCookies ?? false
     }
 
     private func loadJSON(from config: AmneziaWGPrefs?) {

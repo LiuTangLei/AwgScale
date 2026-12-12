@@ -327,6 +327,8 @@ class AppState: ObservableObject {
     /// Whether this backend exposes a managed packet-transport profile. QUIC
     /// selection is only offered when true.
     @Published var transportAvailable: Bool = false
+    @Published var showQuicConfirmation = false
+    @Published private(set) var transportError: String?
 
     /// Single UI switch state. It must reflect the mode the engine is *actually*
     /// running (active), never a staged-but-not-yet-running desired mode, so a
@@ -755,6 +757,8 @@ class AppState: ObservableObject {
         localAwgStatus = false
         currentAwgConfig = nil
         awgStatusMessage = nil
+        showQuicConfirmation = false
+        transportError = nil
         awgSyncInProgress = nil
         isAwgOperationInProgress = false
         awgPeersLoaded = false
@@ -2464,6 +2468,8 @@ class AppState: ObservableObject {
         localAwgStatus = false
         currentAwgConfig = nil
         awgStatusMessage = nil
+        showQuicConfirmation = false
+        transportError = nil
         awgPeersLoaded = false
         awgLastRefresh = nil
         awgLastRefreshPeerFingerprint = []
@@ -2753,8 +2759,10 @@ class AppState: ObservableObject {
     /// publishes it. Safe to call opportunistically; a backend without the
     /// endpoint simply leaves the published defaults in place.
     func refreshTransportStatus() async {
-        guard let client = try? await activeLocalAPIClient() else { return }
-        guard let status = try? await client.transportStatus() else { return }
+        let generation = awgOperationCoordinator.generation
+        guard let client = try? await activeLocalAPIClient(),
+              let status = try? await client.transportStatus(),
+              !Task.isCancelled, generation == awgOperationCoordinator.generation else { return }
         applyTransportStatus(status)
     }
 
@@ -2771,7 +2779,7 @@ class AppState: ObservableObject {
     /// reporting success. Selecting QUIC clears any saved AWG profile in the
     /// core. QUIC here is direct native IP over an authenticated QUIC session,
     /// not WireGuard tunneled inside QUIC.
-    func setQuicTransport(_ enabled: Bool) async throws {
+    private func setQuicTransport(_ enabled: Bool) async throws {
         if let blockReason = awgOperationStartBlockReason(
             isAnyAwgOperationInProgress: isAnyAwgOperationInProgress,
             isBackendTransitionInProgress: isBackendTransitionInProgress
@@ -2790,12 +2798,21 @@ class AppState: ObservableObject {
         guard status.available else {
             throw LoginFlowError.localAPI("This build does not expose a managed packet transport.")
         }
+        try requireCurrentAwgOperation(operationGeneration)
         let request: TransportControlRequest = enabled
             ? .selectQuic(expectedRevision: status.revision)
             : .selectNative(expectedRevision: status.revision)
-        let staged = try await stageTransport(client, request)
-        applyTransportStatus(staged)
+        let staged: TransportControlStatus
+        do {
+            staged = try await stageTransport(client, request)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            try requireCurrentAwgOperation(operationGeneration)
+            throw LoginFlowError.localAPI("Could not confirm saving the transport change. \(error.localizedDescription)")
+        }
         try requireCurrentAwgOperation(operationGeneration)
+        applyTransportStatus(staged)
         awgOperationCoordinator.queueRefresh()
 
         // The public QUIC choice has one concrete implementation. Do not
@@ -2805,49 +2822,54 @@ class AppState: ObservableObject {
             throw LoginFlowError.localAPI("The backend did not save the requested transport mode.")
         }
 
+        let savedMessage = recordSavedTransport(staged)
         let restarted = await refreshBackendForAwgConfig()
         try requireCurrentAwgOperation(operationGeneration)
         guard restarted else {
-            throw LoginFlowError.localAPI(awgStatusMessage ?? "Network restart failed")
+            throw LoginFlowError.localAPI("\(savedMessage) Restart failed. Reconnect to activate the saved mode.")
         }
 
-        // Explicitly confirm from the newly active backend that the selected
-        // mode is running (active == expected, desired == active, no pending
-        // restart). A mere restarted/connected state is not acceptance.
-        guard let verified = await verifyTransportLive(expectedMode: expectedMode) else {
-            throw LoginFlowError.localAPI(
-                "Transport staged but the restarted backend is not running \"\(expectedMode)\" yet (still pending or mismatched). The change was not accepted."
-            )
-        }
+        let verified = try await verifyTransportLive(expectedMode: expectedMode, client: postRestartLocalAPIClient)
         try requireCurrentAwgOperation(operationGeneration)
-
-        // Reflect the real AWG state the backend reloaded (QUIC clears it).
-        if let verifyClient = postRestartLocalAPIClient() {
-            _ = await loadLocalAwgStatusOnce(
-                showMessages: false,
-                clientOverride: verifyClient,
-                operationGeneration: operationGeneration
-            )
+        guard let verified else {
+            throw LoginFlowError.localAPI("\(savedMessage) Activation is still unconfirmed. Check the connection before retrying.")
         }
-        try requireCurrentAwgOperation(operationGeneration)
-
-        awgStatusMessage = TransportControlStatus.quicModes.contains(verified.activeMode)
-            ? "QUIC transport active" : "Native transport active"
+        applyTransportStatus(verified)
+        awgStatusMessage = enabled ? "QUIC transport active" : "Native transport active"
     }
 
-    /// Synchronous entry point for the single QUIC toggle in Settings. Launches
-    /// the async transport switch and surfaces failures as an AWG status message
-    /// so the toggle reverts to the backend's actual state.
+    /// The core commits these changes before it restarts. A failed reconnect
+    /// must not leave the old AWG profile available for display or export.
+    func recordSavedTransport(_ status: TransportControlStatus) -> String {
+        if TransportControlStatus.quicModes.contains(status.desiredMode), !status.awgConfigured {
+            prefs?.AmneziaWG = nil
+            currentAwgConfig = nil
+            localAwgStatus = false
+            return "QUIC was saved and the AWG profile was cleared."
+        }
+        return "The transport selection was saved."
+    }
+
     func requestQuicTransport(_ enabled: Bool) {
+        // Ask even when the cached profile is empty. A failed or stale prefs
+        // read cannot establish that switching transports is non-destructive.
+        if enabled {
+            showQuicConfirmation = true
+        } else {
+            applyQuicSelection(false)
+        }
+    }
+
+    func applyQuicSelection(_ enabled: Bool) {
+        transportError = nil
         Task { @MainActor in
             do {
                 try await setQuicTransport(enabled)
             } catch is CancellationError {
-                // Superseded by a newer operation; the winner owns final state.
+                // A newer operation owns the displayed state.
             } catch {
+                transportError = error.localizedDescription
                 awgStatusMessage = error.localizedDescription
-                // Re-read the actual backend state so the toggle and AWG star
-                // reflect reality after a refused/failed switch.
                 await refreshTransportStatus()
                 _ = await loadLocalAwgStatusOnce(showMessages: false)
             }
@@ -2897,23 +2919,49 @@ class AppState: ObservableObject {
         return .login(loginBackend)
     }
 
-    /// Polls the newly active backend until it reports the expected mode as
-    /// live, or a bounded timeout elapses. Returns the verified status, or nil
-    /// on timeout/mismatch — the caller must treat nil as failure and never
-    /// report success.
-    private func verifyTransportLive(expectedMode: String, timeout: TimeInterval = 8.0) async -> TransportControlStatus? {
-        let deadline = Date().addingTimeInterval(timeout)
-        repeat {
-            if let client = postRestartLocalAPIClient(),
-               let status = try? await client.transportStatus() {
-                applyTransportStatus(status)
-                if TransportVerification.isLive(status, expectedMode: expectedMode) {
-                    return status
+    /// Bound the whole poll, including a slow in-process bridge or IPC call.
+    /// Only the owner of the current operation may publish the returned status.
+    func verifyTransportLive(
+        expectedMode: String,
+        timeout: TimeInterval = 8,
+        client: () -> LocalAPIClient?
+    ) async throws -> TransportControlStatus? {
+        let deadline = ProcessInfo.processInfo.systemUptime + timeout
+        while true {
+            try Task.checkCancellation()
+            let remaining = deadline - ProcessInfo.processInfo.systemUptime
+            let millis = Int(remaining * 1000)
+            guard millis > 0 else { return nil }
+            if let client = client() {
+                var request: Task<Void, Never>?
+                defer { request?.cancel() }
+                do {
+                    let status: TransportControlStatus = try await waitForTimedReply(timeoutSeconds: remaining) { finish in
+                        request = Task {
+                            do {
+                                try Task.checkCancellation()
+                                finish(.success(try await client.transportStatus(timeout: millis)))
+                            } catch {
+                                finish(.failure(error))
+                            }
+                        }
+                    }
+                    try Task.checkCancellation()
+                    guard ProcessInfo.processInfo.systemUptime < deadline else { return nil }
+                    if status.available, TransportVerification.isLive(status, expectedMode: expectedMode) {
+                        return status
+                    }
+                } catch is CancellationError {
+                    throw CancellationError()
+                } catch {
+                    // A restarting backend can be temporarily unavailable.
                 }
             }
-            try? await Task.sleep(nanoseconds: 300_000_000)
-        } while Date() < deadline
-        return nil
+            try Task.checkCancellation()
+            let pause = min(0.3, deadline - ProcessInfo.processInfo.systemUptime)
+            guard pause > 0 else { return nil }
+            try await Task.sleep(nanoseconds: UInt64(pause * 1_000_000_000))
+        }
     }
 
     /// After a native+AWG apply/sync restart, verify the running engine is
@@ -2929,15 +2977,14 @@ class AppState: ObservableObject {
         // Read fresh availability from the restarted backend rather than trust a
         // possibly-stale published flag. When a managed transport is present,
         // native mode must actually be running before AWG can be accepted.
-        let status = try await client.transportStatus()
-        applyTransportStatus(status)
-        guard status.available,
-              await verifyTransportLive(expectedMode: "native") != nil else {
+        let status = try await verifyTransportLive(expectedMode: "native", client: postRestartLocalAPIClient)
+        try requireCurrentAwgOperation(operationGeneration)
+        guard let status else {
             throw LoginFlowError.localAPI(
                 "AWG staged but the restarted backend is not running native mode yet. The change was not accepted."
             )
         }
-        try requireCurrentAwgOperation(operationGeneration)
+        applyTransportStatus(status)
         let reloaded = await loadLocalAwgStatusOnce(
             showMessages: false,
             clientOverride: client,

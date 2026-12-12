@@ -78,7 +78,9 @@
 		D5DABBCDEBC4EE979B57D7B4 /* TaildropSendService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF50484082A7886EEC92F070 /* TaildropSendService.swift */; };
 		DAA1F1C0CBF5EA64FF767B56 /* ProfilesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF10E0862B7457C66C84B138 /* ProfilesView.swift */; };
 		DFF55E6D971E91A8AE56055E /* IPCConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7DFF68F815573C7B2FB9C93 /* IPCConstants.swift */; };
+		E1E34E78A07A2CA58A1C2532 /* AwgGoSamples.json in Resources */ = {isa = PBXBuildFile; fileRef = EE9F6DB813EF4E1F193D3D59 /* AwgGoSamples.json */; };
 		E2C29A9B51C5DB0D66942E53 /* VPNLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D028AE4D7873B518F5E6EEF5 /* VPNLifecycleTests.swift */; };
+		E4B458711FB3027E6EDF3FC2 /* GoRuntimeModules.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCBD4DBC46F176DD0795D14D /* GoRuntimeModules.swift */; };
 		E51692D7141CD3AA292C2DDA /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC3EB1CD0252BBF4481F86AD /* PacketTunnelProvider.swift */; };
 		E87F3827101D37C583984F4F /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 815FF707A0051CF4B2D3B7FA /* AppState.swift */; };
 		E9E923F8B72EE28C317016A2 /* LocalAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EB4D8971FD57391CC241E53 /* LocalAPI.swift */; };
@@ -199,11 +201,13 @@
 		CD15643118690667863DC71D /* AppStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStateTests.swift; sourceTree = "<group>"; };
 		D028AE4D7873B518F5E6EEF5 /* VPNLifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNLifecycleTests.swift; sourceTree = "<group>"; };
 		D5115D08D8A04BC2C7092820 /* VPNManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNManager.swift; sourceTree = "<group>"; };
+		DCBD4DBC46F176DD0795D14D /* GoRuntimeModules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoRuntimeModules.swift; sourceTree = "<group>"; };
 		DE28CBC4A9FF8165C5B15BFF /* PacketTunnel.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PacketTunnel.entitlements; sourceTree = "<group>"; };
 		DFA731A05CA31C2A4951D157 /* AppLoginBackendTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLoginBackendTests.swift; sourceTree = "<group>"; };
 		E109ADAE83950FC4C05E35F8 /* DNSSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DNSSettingsView.swift; sourceTree = "<group>"; };
 		E5FE208F26BE5001B7BAEB1E /* TaildropShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = TaildropShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		EC3EB1CD0252BBF4481F86AD /* PacketTunnelProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacketTunnelProvider.swift; sourceTree = "<group>"; };
+		EE9F6DB813EF4E1F193D3D59 /* AwgGoSamples.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = AwgGoSamples.json; sourceTree = "<group>"; };
 		EF10E0862B7457C66C84B138 /* ProfilesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilesView.swift; sourceTree = "<group>"; };
 		F32CCAE4FC6467A00BE8BD7E /* ShareInputFileLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareInputFileLoader.swift; sourceTree = "<group>"; };
 		F5FC220E2D3E6CD6CB7B37F8 /* LocalAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalAPIClient.swift; sourceTree = "<group>"; };
@@ -318,6 +322,7 @@
 				8A46AE78793D421CBC436384 /* AwgScale.entitlements */,
 				A66E6CFE67E8D25EFFAC7451 /* AwgScaleApp.swift */,
 				57F141D4DBB9AB3AF281E4DA /* ContentView.swift */,
+				DCBD4DBC46F176DD0795D14D /* GoRuntimeModules.swift */,
 				5458F99567F95E1DB28940F5 /* Info.plist */,
 				5CAE3422B350F7C7A6847A6D /* Views */,
 			);
@@ -350,6 +355,7 @@
 			children = (
 				DFA731A05CA31C2A4951D157 /* AppLoginBackendTests.swift */,
 				CD15643118690667863DC71D /* AppStateTests.swift */,
+				EE9F6DB813EF4E1F193D3D59 /* AwgGoSamples.json */,
 				12062367623D21DDC18CA032 /* GoBridgeRequestTests.swift */,
 				1E30ED9E440E9A01590B475C /* InputStreamTests.swift */,
 				6EE49E163765750531F9425C /* KeychainPreferencesTests.swift */,
@@ -371,6 +377,7 @@
 			buildConfigurationList = 8E663DE1D56E110BEE89A4F2 /* Build configuration list for PBXNativeTarget "AwgScaleTests" */;
 			buildPhases = (
 				D3E38F0653AA4EE26A1EA2EE /* Sources */,
+				73469B8CC3362786B9D9A8FE /* Resources */,
 			);
 			buildRules = (
 			);
@@ -489,6 +496,14 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		73469B8CC3362786B9D9A8FE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E1E34E78A07A2CA58A1C2532 /* AwgGoSamples.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		73CF0B11F00D67D23A35B13B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -530,6 +545,7 @@
 				321C7AB9A65B545A53E1A5EC /* ExitNodeView.swift in Sources */,
 				BAE6849252317857F0A9277F /* GoAppContext.swift in Sources */,
 				F7A08595A173A505BBB20C41 /* GoBridge.swift in Sources */,
+				E4B458711FB3027E6EDF3FC2 /* GoRuntimeModules.swift in Sources */,
 				7AEA57984E2212DD76CB48D6 /* HealthView.swift in Sources */,
 				DFF55E6D971E91A8AE56055E /* IPCConstants.swift in Sources */,
 				567B54FC73000865CD3C5B65 /* InAppTools.swift in Sources */,

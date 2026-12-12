@@ -3,6 +3,8 @@ import XCTest
 import NetworkExtension
 @testable import AwgScale
 
+private let liveTransport = Data(#"{"active_mode":"http3-ip","desired_mode":"http3-ip","pending_restart":false,"available":true,"source":"managed","revision":"3","awg_configured":false}"#.utf8)
+
 private actor LocalPrefsResponseGate {
     private var nextRequestID = 0
     private var responses: [Int: CheckedContinuation<IPCResponse, Never>] = [:]
@@ -26,6 +28,10 @@ private actor LocalPrefsResponseGate {
         await withCheckedContinuation { continuation in
             requestWaiters.append((count, continuation))
         }
+    }
+
+    func resumeTransport() {
+        responses.removeValue(forKey: 0)?.resume(returning: .success(statusCode: 200, body: liveTransport))
     }
 
     func resume(requestID: Int, jc: Int) {
@@ -1072,6 +1078,68 @@ final class AppStateTests: XCTestCase {
     }
 
     // MARK: - Packet transport (QUIC) UI contracts
+
+    func testQuicCancelLeavesProfileUntouchedAndStagingClearsItBeforeRestart() throws {
+        let state = AppState()
+        let profile = AmneziaWGPrefs(RandomTrailers: true, DisableCookies: true)
+        state.currentAwgConfig = profile
+        state.localAwgStatus = true
+        state.requestQuicTransport(true)
+        XCTAssertTrue(state.showQuicConfirmation)
+        state.showQuicConfirmation = false // The cancel and export buttons only dismiss the prompt.
+        XCTAssertFalse(state.isAwgOperationInProgress)
+        XCTAssertTrue(try XCTUnwrap(state.currentAwgConfig).matchesEffectiveConfiguration(profile))
+        let staged = TransportControlStatus(activeMode: "native", desiredMode: "http3-ip", pendingRestart: true,
+                                            available: true, source: "managed", revision: "2", awgConfigured: false, warnings: nil)
+        XCTAssertTrue(state.recordSavedTransport(staged).contains("cleared"))
+        XCTAssertNil(state.currentAwgConfig)
+        XCTAssertFalse(state.localAwgStatus)
+        let native = TransportControlStatus(activeMode: "http3-ip", desiredMode: "native", pendingRestart: true,
+                                            available: true, source: "managed", revision: "3", awgConfigured: false, warnings: nil)
+        XCTAssertFalse(state.recordSavedTransport(native).contains("cleared"))
+        XCTAssertNil(state.currentAwgConfig)
+    }
+
+    func testTransportVerificationBoundsUncooperativeReadAndIgnoresLateReply() async throws {
+        let state = AppState()
+        let gate = LocalPrefsResponseGate()
+        let client = LocalAPIClient { method, endpoint, _, timeout, _ in
+            XCTAssertEqual(method, "GET")
+            XCTAssertEqual(endpoint, "/localapi/v0/packet-transport")
+            XCTAssertTrue((1...80).contains(timeout))
+            return await gate.response()
+        }
+        let start = ProcessInfo.processInfo.systemUptime
+        let check = Task { try await state.verifyTransportLive(expectedMode: "http3-ip", timeout: 0.08) { client } }
+        await gate.waitForRequestCount(1)
+        let result = try await check.value
+        XCTAssertNil(result)
+        XCTAssertLessThan(ProcessInfo.processInfo.systemUptime - start, 1)
+        state.transportActiveMode = "native"
+        await gate.resumeTransport()
+        await Task.yield()
+        XCTAssertEqual(state.transportActiveMode, "native")
+    }
+
+    func testTransportVerificationDeadlineAndCancellation() async throws {
+        let state = AppState()
+        let late = LocalAPIClient { _, _, _, timeout, _ in
+            try await Task.sleep(nanoseconds: UInt64(timeout + 1) * 1_000_000)
+            return .success(statusCode: 200, body: liveTransport)
+        }
+        let expired = try await state.verifyTransportLive(expectedMode: "http3-ip", timeout: 0.05) { late }
+        XCTAssertNil(expired)
+        let task = Task { try await state.verifyTransportLive(expectedMode: "http3-ip") { nil } }
+        await Task.yield()
+        task.cancel()
+        do {
+            _ = try await task.value
+            XCTFail("Cancelled verification succeeded")
+        } catch is CancellationError {}
+        let ready = LocalAPIClient { _, _, _, _, _ in .success(statusCode: 200, body: liveTransport) }
+        let live = try await state.verifyTransportLive(expectedMode: "http3-ip") { ready }
+        XCTAssertEqual(live?.activeMode, "http3-ip")
+    }
 
     func testQuicToggleReflectsActiveModeNotDesired() {
         let state = AppState()
