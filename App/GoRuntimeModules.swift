@@ -35,6 +35,6 @@ extension GoRuntimeModule {
         GoRuntimeModule(path: "golang.org/x/time", version: "v0.16.0", sourceNote: nil),
         GoRuntimeModule(path: "golang.org/x/tools", version: "v0.52.0", sourceNote: nil),
         GoRuntimeModule(path: "gvisor.dev/gvisor", version: "v0.0.0-20261117040555-0303b2605d5e", sourceNote: nil),
-        GoRuntimeModule(path: "tailscale.com", version: "v1.106.6", sourceNote: "Built from github.com/LiuTangLei/tailscale v1.106.6"),
+        GoRuntimeModule(path: "tailscale.com", version: "v1.106.6", sourceNote: "Built from github.com/LiuTangLei/tailscale v1.106.6-fix.1"),
     ]
 }

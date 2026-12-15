@@ -58,7 +58,7 @@ require (
 	gvisor.dev/gvisor v0.0.0-20261117040555-0303b2605d5e // indirect
 )
 
-replace tailscale.com => github.com/LiuTangLei/tailscale v1.106.6
+replace tailscale.com => github.com/LiuTangLei/tailscale v1.106.6-fix.1
 
 // The published core pins WG-over-QUIC/H3 to the Tailscale-maintained quic-go
 // fork. A dependency-level replace does not apply to this main module, so the

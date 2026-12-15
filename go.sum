@@ -8,8 +8,8 @@ github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk
 github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
 github.com/LiuTangLei/quic-go v0.66.0 h1:8XdsG5rAf8cAo2F7G3sYiVF16WOfLpVJilMp8WZyWLg=
 github.com/LiuTangLei/quic-go v0.66.0/go.mod h1:VbRy5xcIbyKZvfyTFZaFSVEkXP2fAGSA6VsdfuTjvc8=
-github.com/LiuTangLei/tailscale v1.106.6 h1:xZeBxz5BUi0Q3NhfsLrGHk5vKdQLRZs63kn84XtjbLI=
-github.com/LiuTangLei/tailscale v1.106.6/go.mod h1:yeSjzkiSv5h1fg5+/gL4s092obLTRlrPLiE07yYBnps=
+github.com/LiuTangLei/tailscale v1.106.6-fix.1 h1:VYa0esF6fxiWkJGI+lLROlP7wXqpAFYCtMqhx1VJ9ic=
+github.com/LiuTangLei/tailscale v1.106.6-fix.1/go.mod h1:yeSjzkiSv5h1fg5+/gL4s092obLTRlrPLiE07yYBnps=
 github.com/LiuTangLei/utls v1.8.2-quic.2 h1:P+4fuX8DcJYZHrp/+Zq1eswABfPbx21WvSS/uZLkwEg=
 github.com/LiuTangLei/utls v1.8.2-quic.2/go.mod h1:rc/ctWeKlh9LSk5k90KlSPcwF7P6D31mn/9GI2NAfBI=
 github.com/LiuTangLei/wireguard-go v0.0.40 h1:b5IXRiyPE7J/ojgZZBGXK85cr3cOd7AxF7uU0CKYo4o=

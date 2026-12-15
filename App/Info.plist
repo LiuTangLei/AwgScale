@@ -30,7 +30,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>21</string>
+	<string>22</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
@@ -41,7 +41,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Scan Tailnet Lock QR codes to sign devices.</string>
 	<key>TailscaleAWGVersion</key>
-	<string>1.106.6</string>
+	<string>1.106.6-fix.1</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UIRequiredDeviceCapabilities</key>

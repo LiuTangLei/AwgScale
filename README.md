@@ -6,15 +6,15 @@ AwgScale is independent software — not affiliated with, sponsored by, or appro
 
 ---
 
-## 1.106.6
+## 1.106.6-fix.1
 
-[Download AwgScale 1.106.6](https://github.com/LiuTangLei/AwgScale/releases/tag/v1.106.6).
+[Download AwgScale 1.106.6-fix.1](https://github.com/LiuTangLei/AwgScale/releases/tag/v1.106.6-fix.1).
 
-- Updated the Tailscale core to `v1.106.6`, wireguard-go to `v0.0.40` and quic-go to `v0.66.0`.
+- Updated the Tailscale core to `v1.106.6-fix.1`, wireguard-go to `v0.0.40` and quic-go to `v0.66.0`.
 - Import, edit and export the two AWG 3.1 options. Both default to off.
 - Enabling QUIC clears the saved AWG profile. Export a copy before confirming. A failed reconnect leaves the saved profile cleared.
 - The About screen lists the Go modules included in the iOS build.
-- App release `v1.106.6`, build 21. See the release test report for validation scope.
+- App release `v1.106.6-fix.1`, build 22. See the release test report for validation scope.
 
 The IPA is ad-hoc signed for TrollStore without an Apple distribution certificate. You can re-sign it using your own Apple developer profile.
 QUIC uses HTTP/3 automatically. Select QUIC on every communicating peer.
@@ -71,7 +71,7 @@ xcodebuild build -project AwgScale.xcodeproj -scheme AwgScale \
 ```
 
 `build_go.sh` verifies the published dependencies before compiling:
-`github.com/LiuTangLei/tailscale v1.106.6`,
+`github.com/LiuTangLei/tailscale v1.106.6-fix.1`,
 `github.com/LiuTangLei/wireguard-go v0.0.40`,
 `github.com/LiuTangLei/quic-go v0.66.0`,
 and `github.com/LiuTangLei/utls v1.8.2-quic.2`.
