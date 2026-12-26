@@ -7,7 +7,7 @@ require (
 	golang.org/x/crypto v0.59.0
 	golang.org/x/mobile v0.0.0-20260312152759-81488f6aeb60
 	golang.org/x/net v0.62.0
-	tailscale.com v1.106.6
+	tailscale.com v1.106.7
 )
 
 require (
@@ -58,7 +58,7 @@ require (
 	gvisor.dev/gvisor v0.0.0-20261117040555-0303b2605d5e // indirect
 )
 
-replace tailscale.com => github.com/LiuTangLei/tailscale v1.106.6-fix.1
+replace tailscale.com => github.com/LiuTangLei/tailscale v1.106.7
 
 // The published core pins WG-over-QUIC/H3 to the Tailscale-maintained quic-go
 // fork. A dependency-level replace does not apply to this main module, so the

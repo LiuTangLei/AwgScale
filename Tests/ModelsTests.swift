@@ -5,7 +5,7 @@ final class ModelsTests: XCTestCase {
 
     @MainActor
     func testEmbeddedCoreVersionMatchesRelease() {
-        XCTAssertEqual(GoBridge.coreVersion, "1.106.6-fix.1-td68aa342a")
+        XCTAssertEqual(GoBridge.coreVersion, "1.106.7-ta0f12908f")
         XCTAssertEqual(AppState().tailscaleAwgVersion, GoBridge.coreVersion)
     }
 

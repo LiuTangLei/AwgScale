@@ -67,8 +67,8 @@ UTLS_SOURCE="$(go list -m -f '{{if .Replace}}{{.Replace.Path}}{{else}}{{.Path}}{
 UTLS_VERSION="$(go list -m -f '{{if .Replace}}{{.Replace.Version}}{{else}}{{.Version}}{{end}}' github.com/refraction-networking/utls)"
 
 if [[ "$TAILSCALE_SOURCE" != "github.com/LiuTangLei/tailscale" ||
-      "$TAILSCALE_VERSION" != "v1.106.6-fix.1" ]]; then
-    echo "error: expected github.com/LiuTangLei/tailscale v1.106.6-fix.1, got $TAILSCALE_SOURCE $TAILSCALE_VERSION" >&2
+      "$TAILSCALE_VERSION" != "v1.106.7" ]]; then
+    echo "error: expected github.com/LiuTangLei/tailscale v1.106.7, got $TAILSCALE_SOURCE $TAILSCALE_VERSION" >&2
     exit 1
 fi
 if [[ "$WIREGUARD_SOURCE" != "github.com/LiuTangLei/wireguard-go" ||
@@ -119,7 +119,7 @@ gomobile bind \
     -target "$TARGET_FLAG" \
     -o "$OUTPUT" \
     -iosversion 15.0 \
-    -ldflags="-s -w -X tailscale.com/version.shortStamp=1.106.6-fix.1 -X tailscale.com/version.longStamp=1.106.6-fix.1-td68aa342a -X tailscale.com/version.gitCommitStamp=d68aa342ab0a90307e052f29e42eee4e6e1fd100" \
+    -ldflags="-s -w -X tailscale.com/version.shortStamp=1.106.7 -X tailscale.com/version.longStamp=1.106.7-ta0f12908f -X tailscale.com/version.gitCommitStamp=a0f12908fb622fd0827be4ab3aa50816463291b8" \
     ./libtailscale
 
 bash scripts/generate-go-modules.sh
